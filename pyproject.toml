@@ -1,6 +1,6 @@
 [project]
 name = "tasko"
-version = "0.1.1"
+version = "0.1.2"
 description = "Personal task manager"
 readme = "README.md"
 authors = [{ name = "pybass" }]
@@ -8,12 +8,16 @@ license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.15"
 classifiers = [
+    "Development Status :: 3 - Alpha",
     "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.15",
     "Topic :: Office/Business",
 ]
 dependencies = [
-    "cyclopts==5.4.0",
+    "cyclopts==5.7.3",
     "rich==15.0.0",
     "textual==8.2.8",
 ]
@@ -26,22 +30,22 @@ Issues = "https://github.com/pybass/tasko/issues"
 tasko = "tasko.cli.main:main"
 
 [build-system]
-requires = ["uv_build>=0.12,<0.14"]  # pinned: build backends live outside uv.lock
+requires = ["uv_build>=0.13,<0.14"]  # pinned: build backends live outside uv.lock
 build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
-    "ruff~=0.17.4",
+    "ruff~=0.17.6",
     "mypy~=2.4.1",
     "pytest~=9.2.0",
-    "pytest-asyncio~=1.4.1.post1",
+    "pytest-asyncio~=1.5.0",
     "pytest-xdist~=3.8.0",
     "pip-audit~=2.10.1",
     "pre-commit~=4.7.0",
 ]
 
 [tool.uv]
-required-version = ">=0.12"
+required-version = ">=0.13"
 publish-url = "https://upload.pypi.org/legacy/"
 check-url = "https://pypi.org/simple/"  # lets a failed release re-run: uploaded files are skipped
 
@@ -84,7 +88,7 @@ classmethod-decorators = ["pydantic.field_validator"]  # N805: cls is correct wi
 ignore-decorators = ["typing.override", "typing.overload"]  # the base class / overload stub carries the contract
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**/*.py" = ["ANN", "S", "SLF"]
+"tests/**/*.py" = ["S", "SLF"]
 
 [tool.ruff.format]
 quote-style = "double"
@@ -95,17 +99,11 @@ docstring-code-format = true
 python_version = "3.15"
 strict = true
 warn_unreachable = true
-# No "unused-awaitable": Textual's mount/push_screen/remove return awaitables that are optional to
-# await — the work is already scheduled, so awaiting them is a choice, not a requirement.
-enable_error_code = ["redundant-expr", "possibly-undefined", "truthy-bool", "exhaustive-match"]
+enable_error_code = ["redundant-expr", "possibly-undefined", "truthy-bool", "exhaustive-match", "unused-awaitable"]
 
 [[tool.mypy.overrides]]
-module = "tests.*"
-disallow_untyped_defs = false
-disallow_incomplete_defs = false
-disallow_untyped_decorators = false
-disallow_untyped_calls = false
-warn_unused_ignores = false
+module = "tasko.tui.*"
+disable_error_code = ["unused-awaitable"]  # Textual's push_screen/mount/remove are fire-and-forget by design
 
 [tool.codespell]
 skip = "uv.lock,.git,.venv,.mypy_cache,.ruff_cache,.pytest_cache"

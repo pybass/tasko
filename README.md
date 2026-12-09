@@ -1,5 +1,7 @@
 # tasko
 
+> **Archived.** tasko is no longer maintained. Use [plankit](https://github.com/pybass/plankit) instead.
+
 A personal task manager: a fast Textual TUI over local SQLite.
 
 ## Usage

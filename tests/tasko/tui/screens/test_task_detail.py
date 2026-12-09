@@ -1,7 +1,9 @@
 """TaskDetailScreen: per-field editing and deletion, driven headless via Pilot."""
 
 import pytest
+from textual.pilot import Pilot
 
+from tasko.core.core import Core
 from tasko.core.errors import AppError
 from tasko.core.models import Priority
 from tasko.tui.app import TaskoApp
@@ -9,7 +11,7 @@ from tasko.tui.screens.task_detail import TaskDetailScreen
 from tasko.tui.screens.task_list import TaskListScreen
 
 
-async def open_task(pilot):
+async def open_task(pilot: Pilot[None]) -> None:
     """Open the task under the cursor from the task list."""
     await pilot.press("enter")
     await pilot.pause()
@@ -19,7 +21,7 @@ async def open_task(pilot):
 class TestEditing:
     """Per-field edit dialogs."""
 
-    async def test_title(self, core):
+    async def test_title(self, core: Core) -> None:
         """Pressing e edits the title, pre-filled with the current one (end deselects it)."""
         task = core.add_task("x")
         async with TaskoApp(core).run_test() as pilot:
@@ -30,7 +32,7 @@ class TestEditing:
             await pilot.pause()
             assert core.get_task(task.id).title == "x2"
 
-    async def test_body(self, core):
+    async def test_body(self, core: Core) -> None:
         """Pressing b edits the body; Ctrl+S saves."""
         task = core.add_task("x")
         async with TaskoApp(core).run_test() as pilot:
@@ -41,7 +43,7 @@ class TestEditing:
             await pilot.pause()
             assert core.get_task(task.id).body == "note"
 
-    async def test_toggle_closed(self, core):
+    async def test_toggle_closed(self, core: Core) -> None:
         """Pressing d closes and reopens with the same semantics as on the task list."""
         task = core.add_task("x")
         async with TaskoApp(core).run_test() as pilot:
@@ -53,7 +55,7 @@ class TestEditing:
             await pilot.pause()
             assert core.get_task(task.id).closed_at is None
 
-    async def test_priority(self, core):
+    async def test_priority(self, core: Core) -> None:
         """Pressing p picks a priority from the list (medium → high)."""
         task = core.add_task("x")
         async with TaskoApp(core).run_test() as pilot:
@@ -64,7 +66,7 @@ class TestEditing:
             await pilot.pause()
             assert core.get_task(task.id).priority is Priority.HIGH
 
-    async def test_project(self, core):
+    async def test_project(self, core: Core) -> None:
         """Pressing P moves the task to another project."""
         work = core.create_project("work")
         task = core.add_task("x")
@@ -80,7 +82,7 @@ class TestEditing:
 class TestDelete:
     """Deleting the task from its screen."""
 
-    async def test_cancel_keeps_task(self, core):
+    async def test_cancel_keeps_task(self, core: Core) -> None:
         """Answering n keeps the task and stays on the screen."""
         task = core.add_task("x")
         async with TaskoApp(core).run_test() as pilot:
@@ -92,7 +94,7 @@ class TestDelete:
             assert isinstance(pilot.app.screen, TaskDetailScreen)
             assert core.get_task(task.id).title == "x"
 
-    async def test_confirm_deletes(self, core):
+    async def test_confirm_deletes(self, core: Core) -> None:
         """Answering y deletes the task and returns to the task list."""
         task = core.add_task("x")
         async with TaskoApp(core).run_test() as pilot:
